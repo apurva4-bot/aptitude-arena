@@ -1,0 +1,35 @@
+{
+  "name": "aptitude-arena",
+  "version": "1.0.0",
+  "description": "Placement and GATE-level aptitude practice",
+  "private": true,
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify": "node scripts/check_quant.mjs && node scripts/check_reasoning.mjs && node scripts/check_visual.mjs && node scripts/verify.mjs",
+    "bank": "python3 scripts/build_pseudo.py && node scripts/build_puzzles.mjs && node scripts/build_index.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/lexend": "^5.3.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "skulpt": "^1.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  },
+  "type": "module"
+}

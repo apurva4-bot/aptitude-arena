@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Check, X, Lightbulb, Zap } from 'lucide-react'
+import { Viz, DIChart, Fig } from './Fig.jsx'
+import { Lines, LV } from './ui.jsx'
+import { TOPIC, SUBJECTS, formulaFor, answerText, isRight } from '../data/bank.js'
+const ROM = 'ABCDE'
+export function Body({ q, reveal }) {
+  return <div className="grid gap-4">
+    {q.di && <DIChart s={q.di} reveal={reveal} />}
+    {q.passage && <blockquote className="m-0 max-h-80 overflow-auto rounded-2xl bg-sunk p-4">{q.passage}</blockquote>}
+    <p className="m-0 max-w-[70ch] text-[18px] leading-relaxed">{q.q}</p>
+    {q.list && <ul className={`m-0 grid gap-1.5 pl-5 ${q.t === 'input_output' ? 'font-mono text-[15px]' : ''}`}>{q.list.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+    {q.list2 && <div className="grid gap-1.5 rounded-2xl bg-sunk p-4">{q.list2.map((l, i) => <p key={i} className="m-0 font-medium">{l}</p>)}</div>}
+    {q.code && <div><p className="m-0 mb-1.5 text-sm font-semibold text-mute">{{ text: 'Pseudocode', java: 'Java style', python: 'Python style' }[q.lang]}</p><pre className="code">{q.code}</pre></div>}
+    <Viz v={q.viz} />
+  </div>
+}
+// Number answers (NAT): type a value. live = save every key press (exams), otherwise a Check button.
+function NumAns({ q, chosen, pickOne, reveal, live }) {
+  const [v, setV] = useState(chosen ?? ''), ok = reveal && isRight(q, chosen), set = x => { const y = x.replace(/[^\d.\-]/g, ''); setV(y); if (live) pickOne(y) }
+  return <form className="grid gap-2.5" onSubmit={e => { e.preventDefault(); if (!live && String(v).trim()) pickOne(v) }}><label className="grid max-w-xs gap-1 font-semibold">Type your answer<input id={`nat-${q.id}`} className={`field text-xl ${reveal ? ok ? 'border-good' : 'border-bad' : ''}`} inputMode="decimal" autoComplete="off" value={reveal ? chosen ?? '' : v} readOnly={reveal} onChange={e => set(e.target.value)} /></label>{reveal ? <p className="m-0 font-semibold">Correct answer: {answerText(q)}{q.tol > 0 && ' (a small rounding difference is accepted)'}</p> : <div className="flex flex-wrap gap-2.5">{!live && <button className="btn btn-p" disabled={!String(v).trim()}>Check</button>}<button type="button" className="btn" onClick={() => set(String(v).startsWith('-') ? String(v).slice(1) : `-${v}`)}>+ / −</button></div>}</form>
+}
+// Several correct options (MSQ): all of them must be chosen, and no others
+function ManyAns({ q, chosen, pickOne, reveal, live }) {
+  const [loc, setLoc] = useState([]), sel = (reveal || live ? chosen : loc) || [], tog = i => { const n = sel.includes(i) ? sel.filter(x => x !== i) : [...sel, i].sort(); live ? pickOne(n) : setLoc(n) }
+  return <div className="grid gap-2.5"><p className="m-0 font-semibold">Choose every correct option. There can be one or more.</p>{q.o.map((o, i) => { const on = sel.includes(i), r = q.msq.includes(i); return <button key={i} role="checkbox" aria-checked={on} disabled={reveal} onClick={() => tog(i)} className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-left ${reveal && r ? 'border-good bg-[color-mix(in_srgb,var(--good)_13%,var(--card))]' : reveal && on ? 'border-bad bg-[color-mix(in_srgb,var(--bad)_11%,var(--card))]' : on ? 'border-brand bg-sunk' : 'border-line bg-card hover:bg-sunk'}`}><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 ${on ? 'border-brand bg-brand text-onb' : 'border-mute'}`}>{on && <Check size={16} />}</span><span className="grow">{o}</span>{reveal && r && <Check size={18} className="shrink-0 text-good" aria-label="Correct answer" />}{reveal && on && !r && <X size={18} className="shrink-0 text-bad" aria-label="Wrong" />}</button> })}{!live && !reveal && <button className="btn btn-p w-fit" disabled={!sel.length} onClick={() => pickOne(sel)}>Check</button>}</div>
+}
+// state: chosen index, reveal: show right and wrong
+export function Options({ q, chosen, pickOne, reveal, wrongs = [], live }) {
+  if (q.nat) return <NumAns key={q.id} {...{ q, chosen, pickOne, reveal, live }} />
+  if (q.msq) return <ManyAns key={q.id} {...{ q, chosen, pickOne, reveal, live }} />
+  const cls = i => reveal && i === q.a ? 'border-good bg-[color-mix(in_srgb,var(--good)_13%,var(--card))]' : (reveal && chosen === i) || wrongs.includes(i) ? 'border-bad bg-[color-mix(in_srgb,var(--bad)_11%,var(--card))]' : chosen === i ? 'border-brand bg-sunk' : 'border-line bg-card hover:bg-sunk'
+  const mark = i => reveal && i === q.a ? <Check size={18} className="shrink-0 text-good" aria-label="Correct answer" /> : (reveal && chosen === i) || wrongs.includes(i) ? <X size={18} className="shrink-0 text-bad" aria-label="Wrong" /> : null
+  if (q.figOpts) return <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{q.figOpts.map((f, i) => <button key={i} disabled={reveal || wrongs.includes(i)} aria-pressed={chosen === i} onClick={() => pickOne(i)} className={`grid min-h-11 place-items-center gap-1 rounded-2xl border-2 p-2.5 ${cls(i)}`}><Fig f={f} size={104} sq={q.sq} box={!q.sq} hi={reveal && i === q.a ? q.reveal : null} label={`Option ${ROM[i]}`} /><span className="flex items-center gap-1 font-semibold">{ROM[i]} {mark(i)}</span></button>)}</div>
+  return <div className={`grid gap-2.5 ${q.o.every(o => o.length < 26) ? 'sm:grid-cols-2' : ''}`}>{q.o.map((o, i) => <button key={i} disabled={reveal || wrongs.includes(i)} aria-pressed={chosen === i} onClick={() => pickOne(i)} className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-left ${cls(i)}`}><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sunk text-sm font-semibold">{ROM[i]}</span><span className={`grow ${q.code || q.t === 'input_output' ? 'font-mono' : ''}`}>{o}</span>{mark(i)}</button>)}</div>
+}
+const Trace = ({ p }) => <div className="scroll"><table className="t font-mono text-[14px]"><thead><tr><th>Step</th><th>What happens</th>{p.vars.map(v => <th key={v}>{v}</th>)}</tr></thead><tbody>{p.trace.map((r, i) => <tr key={i}><td>{i + 1}</td><td className="whitespace-nowrap">{r.s}</td>{p.vars.map(v => <td key={v} className="whitespace-nowrap">{r.v[v] ?? '–'}</td>)}</tr>)}</tbody></table>{p.more > 0 && <p className="text-mute">…and {p.more} more steps that follow the same pattern.</p>}</div>
+export function Explain({ q }) {
+  const f = formulaFor(q), t = TOPIC[q.t], how = t.how || ['Say what is asked in your own words.', 'Write down what is given, with units.', 'Choose the rule that links the two.', 'Check that the answer is a sensible size.']
+  return <div className="grid gap-4 rounded-2xl bg-sunk p-4">{q.sc && <div className="flex gap-3 rounded-xl border-l-4 border-brand2 bg-card px-3.5 py-3"><Zap size={20} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" /><p className="m-0"><b>Shortcut: </b>{q.sc}</p></div>}<p className="m-0 font-head">Full solution</p><Lines t={q.e} />{q.ev && <Viz v={q.ev} />}{q.trace && <Trace p={q.trace} />}{f && <p className="m-0"><b>Formula: </b>{f.name}: {f.f}</p>}<details><summary className="min-h-11 py-2 font-semibold">Understand this type better: {q.c}</summary><div className="grid gap-3 pt-1"><div><p className="m-0 font-semibold">How to start next time</p><ol className="m-0 pl-5">{how.map(x => <li key={x}>{x}</li>)}</ol></div>{q.h && <div><p className="m-0 font-semibold">The key idea</p><p className="m-0">{q.h}</p></div>}<div><p className="m-0 font-semibold">Traps in {t.name}</p><ul className="m-0 pl-5">{t.miss.map(x => <li key={x}>{x}</li>)}</ul></div><Link className="font-semibold text-brand underline" to={`/t/${q.t}`}>Read the full lesson</Link></div></details></div>
+}
+export const Meta = ({ q }) => <div className="flex flex-wrap gap-2"><span className="chip" style={{ color: SUBJECTS[q.s].color }}>{TOPIC[q.t].name}</span><span className="chip">{LV[q.d]}</span>{q.s === 'gate' && <span className="chip">{q.marks} mark{q.marks > 1 ? 's' : ''}{q.nat ? ', number answer' : q.msq ? ', choose all' : ''}</span>}<span className="chip">about {q.time} s</span></div>
+// Hint button used in practice
+export const Hint = ({ t }) => { const [o, s] = useState(false); return t ? o ? <p className="m-0 flex gap-2 rounded-2xl bg-sunk p-3.5"><Lightbulb size={20} className="shrink-0 text-warn" />{t}</p> : <button className="btn w-fit" onClick={() => s(true)}><Lightbulb size={18} />Show a hint</button> : null }

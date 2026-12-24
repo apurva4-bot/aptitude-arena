@@ -1,0 +1,15 @@
+import { useState } from 'react'
+import { Bookmark, AlertTriangle } from 'lucide-react'
+import { useStore, put } from '../lib/store.js'
+import { ensure, schedule } from '../lib/engine.js'
+import { FORMULAS } from '../data/formulas.js'
+import { H, Empty, Card } from '../components/ui.jsx'
+import Flash from '../components/Flash.jsx'
+export function FormulaCard({ f, S }) { const m = S.fm[f.id] || {}; return <Card className="flex flex-col gap-2"><div className="flex items-start justify-between gap-2"><h3 className="m-0 text-lg">{f.name}</h3><div className="flex gap-1.5"><button className="btn px-3" aria-pressed={!!m.bm} aria-label={`Bookmark ${f.name}`} title="Bookmark" onClick={() => put('fm', f.id, { bm: !m.bm })}><Bookmark size={17} fill={m.bm ? 'currentColor' : 'none'} /></button><button className="btn px-3" aria-pressed={!!m.hard} aria-label={`Mark ${f.name} as difficult`} title="Difficult" onClick={() => { put('fm', f.id, { hard: !m.hard }); if (!m.hard) ensure(`f:${f.id}`) }}><AlertTriangle size={17} className={m.hard ? 'text-warn' : ''} fill={m.hard ? 'var(--brand2)' : 'none'} /></button></div></div><p className="m-0 rounded-xl bg-sunk px-3.5 py-3 font-head text-[18px]">{f.f}</p><dl className="m-0 grid grid-cols-[92px_1fr] gap-x-3 gap-y-1 [&_dd]:m-0 [&_dt]:text-mute"><dt>Variables</dt><dd>{f.vars}</dd><dt>Use it for</dt><dd>{f.when}</dd><dt>Example</dt><dd>{f.ex}</dd><dt>Mistake</dt><dd>{f.miss}</dd><dt>Related</dt><dd>{f.rel.join(', ')}</dd></dl></Card> }
+export default function Formulas() {
+  const S = useStore(), [q, setQ] = useState(''), [cat, setCat] = useState('All'), [rev, setRev] = useState(0), cats = ['All', 'Bookmarked', 'Difficult', ...new Set(FORMULAS.map(f => f.cat))]
+  const L = FORMULAS.filter(f => (cat === 'All' || (cat === 'Bookmarked' ? S.fm[f.id]?.bm : cat === 'Difficult' ? S.fm[f.id]?.hard : f.cat === cat)) && `${f.name} ${f.f} ${f.when} ${f.cat}`.toLowerCase().includes(q.toLowerCase()))
+  return <div><H title="Formula library" sub={`${FORMULAS.length} formulas with a small example and the usual mistake for each.`} right={<button className="btn btn-p" disabled={!L.length && !rev} onClick={() => setRev(rev ? 0 : Date.now())}>{rev ? 'Back to the library' : 'Quick revision'}</button>} />
+    <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_260px]"><input id="f-search" className="field" type="search" placeholder="Search formulas" aria-label="Search formulas" value={q} onChange={e => setQ(e.target.value)} /><select id="f-cat" className="field" aria-label="Category" value={cat} onChange={e => setCat(e.target.value)}>{cats.map(c => <option key={c}>{c}</option>)}</select></div>
+    {rev ? <Flash key={rev} cards={[...L].sort(() => Math.random() - .5).map(f => ({ k: `f:${f.id}`, a: `${f.when}\n${f.ex.split('→')[0]}`, b: `${f.name}\n${f.f}` }))} onGrade={(c, g) => { ensure(c.k); schedule(c.k, g) }} /> : L.length ? <div className="grid gap-4 md:grid-cols-2">{L.map(f => <FormulaCard key={f.id} f={f} S={S} />)}</div> : <Empty title="No formulas here">{cat === 'Bookmarked' || cat === 'Difficult' ? 'Use the icons on a formula card to add it to this list.' : 'Try another word.'}</Empty>}</div>
+}
