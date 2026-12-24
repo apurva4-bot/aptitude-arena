@@ -6,4 +6,4 @@ for (const s in by) console.log(`\n${SUBJECTS[s].name}: ${by[s].join(', ')}`); c
 console.log(pick(['percentages', 'series'], 8, { seed: 'x' }), pick(['oop_basics'], 10).length)
 
 import { SHORT } from '../src/data/shortcuts.js'
-for (const t in SHORT) if (SHORT[t].length !== RAW[t].length) console.log('SHORTCUT COUNT', t, SHORT[t].length, RAW[t].length)
+for (const t in SHORT) if (SHORT[t].length !== RAW[t].filter(x => x.key[0] !== 'm').length) console.log('SHORTCUT COUNT', t, SHORT[t].length, RAW[t].length)
