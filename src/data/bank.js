@@ -14,6 +14,7 @@ import { GATE } from './topics_gate.js'
 import * as GQ from './gate.js'
 import { SHORT } from './shortcuts.js'
 import { ALT, OPTS, TWAY } from './ways.js'
+import { POP } from './tricks.js'
 import MINE from './my_questions.js'
 import { FORMULAS } from './formulas.js'
 import INDEX from './bank_index.json' with { type: 'json' }
@@ -70,7 +71,7 @@ export function getQ(id) {
     o = o.every(z => /^[A-D]$/.test(z)) ? [...o].sort() : r.sh(o)
   }
   const sub = TOPIC[topic].s, d = x.d || t.d
-  const q = { id, s: sub, t: topic, d, c: x.c || t.c, q: x.q, list: x.list, list2: x.list2, passage: x.passage, code: x.code, lang: x.lang, trace: x.trace, viz: x.viz, ev: x.ev, reveal: x.reveal, di: x.di, figOpts: x.figOpts, sq: x.sq, o, a: o.indexOf(x.figOpts ? x.a : a), nat: !!x.nat, val: x.nat ? x.a : undefined, tol: x.tol || 0, msq: x.msq ? x.msq.map(i => o.indexOf(x.opts[i])).sort() : null, marks: sub === 'gate' ? (d === 3 ? 2 : 1) : 1, sc: x.sc || SHORT[topic]?.[+key] || null, alt: ALT[topic]?.[+key] || TWAY[topic] || null, opt: x.opts || x.nat || x.msq ? null : OPTS[topic] || null, e: x.e, h: x.h, time: x.time > 1 ? x.time : TIME[sub][d - 1] }
+  const q = { id, s: sub, t: topic, d, c: x.c || t.c, q: x.q, list: x.list, list2: x.list2, passage: x.passage, code: x.code, lang: x.lang, trace: x.trace, viz: x.viz, ev: x.ev, reveal: x.reveal, di: x.di, figOpts: x.figOpts, sq: x.sq, o, a: o.indexOf(x.figOpts ? x.a : a), nat: !!x.nat, val: x.nat ? x.a : undefined, tol: x.tol || 0, msq: x.msq ? x.msq.map(i => o.indexOf(x.opts[i])).sort() : null, marks: sub === 'gate' ? (d === 3 ? 2 : 1) : 1, sc: x.sc || SHORT[topic]?.[+key] || null, pop: POP[topic]?.[+key] || null, alt: ALT[topic]?.[+key] || TWAY[topic] || null, opt: x.opts || x.nat || x.msq ? null : OPTS[topic] || null, e: x.e, h: x.h, time: x.time > 1 ? x.time : TIME[sub][d - 1] }
   cache.set(id, q); return q
 }
 // One place that knows how to judge and show every answer type
@@ -97,5 +98,7 @@ export function pick(topics, n, { d = 0, seed = String(Math.random()), seen = {}
   return out
 }
 export { DI_SETS, DIQ }
+// The sample question that the example numbers in ways.js and tricks.js refer to
+export const sampleOf = (t, i) => { const x = TPL[t]?.[i]; return x ? getQ(`${t}.${x.key}.${x.sl[0]}`)?.q : '' }
 export const RAW = TPL
 export const COUNTS = () => { const c = {}; for (const t of TOPICS) c[t.id] = { types: typesFor(t.id), n: idsFor(t.id).length }; return c }

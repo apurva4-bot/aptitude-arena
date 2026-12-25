@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Check, X, Lightbulb } from 'lucide-react'
 import { Viz, DIChart, Fig } from './Fig.jsx'
 import { Lines, LV } from './ui.jsx'
-import { TOPIC, SUBJECTS, formulaFor, answerText, isRight } from '../data/bank.js'
+import { TOPIC, SUBJECTS, formulaFor, answerText, isRight, sampleOf } from '../data/bank.js'
 const ROM = 'ABCDE'
 export function Body({ q, reveal }) {
   return <div className="grid gap-4">
@@ -38,9 +38,9 @@ export function Options({ q, chosen, pickOne, reveal, wrongs = [], live }) {
 const Trace = ({ p }) => <div className="scroll"><table className="t font-mono text-[14px]"><thead><tr><th>Step</th><th>What happens</th>{p.vars.map(v => <th key={v}>{v}</th>)}</tr></thead><tbody>{p.trace.map((r, i) => <tr key={i}><td>{i + 1}</td><td className="whitespace-nowrap">{r.s}</td>{p.vars.map(v => <td key={v} className="whitespace-nowrap">{r.v[v] ?? '–'}</td>)}</tr>)}</tbody></table>{p.more > 0 && <p className="text-mute">…and {p.more} more steps that follow the same pattern.</p>}</div>
 // Several ways to the same answer. If one does not click, one tap shows the next.
 function Ways({ q }) {
-  const [i, setI] = useState(0), W = [q.sc && ['Fastest way', <p className="m-0">{q.sc}</p>], q.alt && ['Another way', <p className="m-0">{q.alt}</p>], q.opt && ['Use the options', <p className="m-0">{q.opt}</p>], ['Step by step', <><Lines t={q.e} />{q.ev && <Viz v={q.ev} />}{q.trace && <Trace p={q.trace} />}</>]].filter(Boolean), k = Math.min(i, W.length - 1)
+  const [i, setI] = useState(0), W = [q.sc && ['Fastest way', <p className="m-0">{q.sc}</p>], q.pop && ['Popular exam trick', <p className="m-0">{q.pop}</p>, 1], q.alt && ['Another way', <p className="m-0">{q.alt}</p>, 1], q.opt && ['Use the options', <p className="m-0">{q.opt}</p>], ['Step by step', <><Lines t={q.e} />{q.ev && <Viz v={q.ev} />}{q.trace && <Trace p={q.trace} />}</>]].filter(Boolean), k = Math.min(i, W.length - 1), ex = q.opt ? sampleOf(q.t, +q.id.split('.')[1]) : ''
   return <div className="grid gap-3"><p className="m-0"><b>{W.length} ways to solve this.</b> Not clear? Try the next one.</p><div role="tablist" aria-label="Ways to solve" className="flex flex-wrap gap-2">{W.map(([n], j) => <button key={n} role="tab" aria-selected={j === k} onClick={() => setI(j)} className={`min-h-11 rounded-xl border px-3 font-semibold ${j === k ? 'border-transparent bg-brand text-onb' : 'border-line bg-card hover:bg-sunk'}`}>{j + 1}. {n}</button>)}</div>
-    <div role="tabpanel" className="grid gap-3 rounded-xl border-l-4 border-brand2 bg-card px-3.5 py-3">{W[k][1]}</div>{k < W.length - 1 && <button className="btn w-fit" onClick={() => setI(k + 1)}>I did not get it, show the next way</button>}</div>
+    <div role="tabpanel" className="grid gap-3 rounded-xl border-l-4 border-brand2 bg-card px-3.5 py-3">{W[k][1]}{W[k][2] && ex && ex !== q.q && /\d/.test(q.pop || q.alt) && <p className="m-0 text-sm text-mute">The numbers here come from an example, not from your question. Similar example: {ex}</p>}</div>{k < W.length - 1 && <button className="btn w-fit" onClick={() => setI(k + 1)}>I did not get it, show the next way</button>}</div>
 }
 export function Explain({ q }) {
   const f = formulaFor(q), t = TOPIC[q.t], how = t.how || ['Say what is asked in your own words.', 'Write down what is given, with units.', 'Choose the rule that links the two.', 'Check that the answer is a sensible size.']

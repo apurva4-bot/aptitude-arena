@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Play } from 'lucide-react'
-import { DECKS, FRACS, PRIMES, TRIPLES, FAST, NFACTS } from '../data/recall.js'
+import { Play, ExternalLink } from 'lucide-react'
+import { DECKS, FRACS, PRIMES, TRIPLES, NFACTS } from '../data/recall.js'
+import { TRICKS, VIDEOS, POP } from '../data/tricks.js'
 import { SHORT } from '../data/shortcuts.js'
 import { ALT, OPTS } from '../data/ways.js'
-import { TOPIC, RAW } from '../data/bank.js'
+import { TOPIC, RAW, sampleOf } from '../data/bank.js'
 import { useStore, setSetting, setting, dayKey } from '../lib/store.js'
 import { pickFacts, todayFacts, known, missed, recallDone } from '../lib/recall.js'
 import { Card, H, Tabs, Pills, Bar } from '../components/ui.jsx'
@@ -34,8 +35,10 @@ export default function Recall() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{bad.length > 0 && <Card tint="var(--c-verbal)" className="flex flex-col gap-2"><h3 className="m-0 text-lg">The ones you missed</h3><p className="m-0">{bad.length} to fix</p><button className="btn btn-p mt-auto w-fit" onClick={() => go('Missed facts', bad.slice(0, n))}>Practise</button></Card>}{Object.entries(DECKS).map(([k, d]) => { const x = known(S, k); return <Card key={k} className="flex flex-col gap-2"><h3 className="m-0 text-lg">{d.name}</h3><p className="m-0 text-mute">{d.why}</p><Bar v={x / d.facts.length * 100} label={`${d.name} known`} /><p className="m-0 text-sm text-mute">{x} of {d.facts.length} known</p><button className="btn mt-auto w-fit" onClick={() => go(d.name, pickFacts(k, n))}>Practise</button></Card> })}</div></div>}
     {tab === 'pc' && <><Sheet id="pf" /><Sheet id="pu" /></>}{tab === 'tb' && <Sheet id="tb" />}{tab === 'sq' && <><Sheet id="sq" /><Sheet id="cu" /><Sheet id="rt" /></>}
     {tab === 'ot' && <><Sheet id="pw" /><Sheet id="sp" /><Sheet id="lt" /><Sec t="Prime numbers below 100" note="There are 25. Except for 2 and 3, each is one more or one less than a multiple of 6."><p className="m-0 text-lg">{PRIMES.join(', ')}</p></Sec><Sec t="Right-triangle sides" note="Multiples work too: 6, 8, 10 comes from 3, 4, 5."><Grid rows={TRIPLES.map((x, i) => [i + 1, x])} min={150} /></Sec></>}
-    {tab === 'fast' && <div className="grid gap-x-8 md:grid-cols-2">{FAST.map(([a, b, c]) => <div key={a} className="border-t border-line py-3"><h3 className="m-0 text-[17px]">{a}</h3><p className="m-0">{b}</p><p className="m-0 font-semibold text-brand">{c}</p></div>)}</div>}
+    {tab === 'fast' && <div className="grid gap-7"><Card tint="var(--c-quant)" className="flex flex-wrap items-center justify-between gap-3"><span>Read one trick, then practise it at once. That is how it stays.</span><button className="btn btn-p" onClick={() => go('Speed tricks', pickFacts('fm', n))}><Play size={18} />Practise the tricks</button></Card>
+      {TRICKS.map(([t, l]) => <section key={t}><h2 className="m-0 mb-2 text-xl">{t}</h2><div className="grid gap-x-8 md:grid-cols-2">{l.map(([a, b, c]) => <div key={a} className="border-t border-line py-3"><h3 className="m-0 text-[17px]">{a}</h3><p className="m-0">{b}</p><p className="m-0 font-semibold text-brand">{c}</p></div>)}</div></section>)}
+      <section><h2 className="m-0 mb-1 text-xl">Watch: Navneet sir, Viral Maths</h2><p className="m-0 mb-3 text-mute">These open on YouTube. The notes above are our own; they are not copied from the videos.</p><div className="grid gap-2 sm:grid-cols-2">{VIDEOS.map(([a, v]) => <a key={v} className="btn justify-between" target="_blank" rel="noreferrer" href={`https://www.youtube.com/watch?v=${v}`}>{a}<ExternalLink size={16} /></a>)}</div></section></div>}
     {tab === 'short' && <Shorts />}</div>
 }
 function Shorts() { const L = Object.keys(SHORT), [t, setT] = useState('percentages'); return <div className="grid gap-4"><label className="grid max-w-md gap-1 font-semibold">Topic<select id="sh-t" className="field" value={t} onChange={e => setT(e.target.value)}>{L.map(x => <option key={x} value={x}>{TOPIC[x].name}</option>)}</select></label><ShortList t={t} /></div> }
-export const ShortList = ({ t }) => SHORT[t] ? <dl className="m-0">{OPTS[t] && <div className="mb-3 rounded-2xl bg-sunk p-3.5"><b>Using the options: </b>{OPTS[t]}</div>}{SHORT[t].map((x, i) => <div key={i} className="grid gap-x-5 border-t border-line py-2.5 sm:grid-cols-[220px_1fr]"><dt className="font-semibold">{RAW[t][i].c}</dt><dd className="m-0"><b>1. </b>{x}{ALT[t]?.[i] && <><br /><b>2. </b>{ALT[t][i]}</>}</dd></div>)}</dl> : null
+export const ShortList = ({ t }) => SHORT[t] ? <dl className="m-0">{OPTS[t] && <div className="mb-3 rounded-2xl bg-sunk p-3.5"><b>Using the options: </b>{OPTS[t]}</div>}{SHORT[t].map((x, i) => <div key={i} className="grid gap-x-5 border-t border-line py-2.5 sm:grid-cols-[220px_1fr]"><dt><b>{RAW[t][i].c}</b><span className="block text-sm text-mute">{sampleOf(t, i)}</span></dt><dd className="m-0"><b>1. </b>{x}{ALT[t]?.[i] && <><br /><b>2. </b>{ALT[t][i]}</>}{POP[t]?.[i] && <><br /><b>3. </b>{POP[t][i]}</>}</dd></div>)}</dl> : null
