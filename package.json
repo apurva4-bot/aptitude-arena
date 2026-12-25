@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "verify": "node scripts/check_quant.mjs && node scripts/check_reasoning.mjs && node scripts/check_visual.mjs && node scripts/verify.mjs",
+    "verify": "node scripts/check_quant.mjs && node scripts/check_more.mjs && node scripts/check_reasoning.mjs && node scripts/check_visual.mjs && node scripts/verify.mjs",
     "bank": "python3 scripts/build_pseudo.py && node scripts/build_puzzles.mjs && node scripts/build_index.mjs"
   },
   "keywords": [],

@@ -16,6 +16,7 @@ import { SHORT } from './shortcuts.js'
 import { ALT, OPTS, TWAY } from './ways.js'
 import { POP } from './tricks.js'
 import MINE from './my_questions.js'
+import { MORE } from './more.js'
 import { FORMULAS } from './formulas.js'
 import INDEX from './bank_index.json' with { type: 'json' }
 import { rng, num, hash } from '../lib/rng.js'
@@ -49,6 +50,8 @@ const DIQ = {}
 for (const s of DI_SETS) { DIQ[s.id] = diQuestions(s); (TPL[s.topic] ||= []).push(...DIQ[s.id].map((x, i) => ({ key: `${s.id}-${i}`, d: x.d, c: x.c, seeds: 1, set: s.id, make: () => ({ ...x, di: s }) }))) }
 for (const [t, cs] of Object.entries(PC)) TPL[t] = PS.filter(p => cs.includes(p.c)).map(p => ({ key: p.id, d: p.d, c: nice(p.c), seeds: 1, make: () => ({ d: p.d, c: nice(p.c), q: 'What will this code print?', a: p.a, w: p.w, code: p.code, lang: p.style, e: `${p.note}\nThe code prints ${p.a}.`, h: 'Make a table with one column for each variable. Do one line at a time.', trace: p }) }))
 
+// Extra types get keys x0, x1 … so older question IDs never change
+for (const [t, l] of Object.entries(MORE)) if (TPL[t]) l.forEach((x, i) => TPL[t].push({ key: `x${i}`, d: x[0], c: x[1], seeds: x[2].length ? 4 : 1, make: s => x[2](rng(`${t}.x${i}.${s}`)) }))
 for (const m of MINE) if (TPL[m.topic] && m.q && m.wrong?.length >= 3) TPL[m.topic].push({ key: `m${hash(m.q).toString(36)}`, d: m.level || 2, c: m.concept || 'My own question', seeds: 1, make: () => ({ q: m.q, a: String(m.answer), w: m.wrong.map(String), e: m.why || `The answer is ${m.answer}.`, sc: m.shortcut }) })
 
 const TIME = { quant: [45, 75, 110], di: [50, 75, 100], logical: [45, 75, 110], analytical: [50, 70, 90], verbal: [30, 45, 60], visual: [30, 45, 70], pseudo: [45, 75, 110], coding: [25, 35, 50], gate: [60, 90, 150] }
@@ -71,9 +74,13 @@ export function getQ(id) {
     o = o.every(z => /^[A-D]$/.test(z)) ? [...o].sort() : r.sh(o)
   }
   const sub = TOPIC[topic].s, d = x.d || t.d
-  const q = { id, s: sub, t: topic, d, c: x.c || t.c, q: x.q, list: x.list, list2: x.list2, passage: x.passage, code: x.code, lang: x.lang, trace: x.trace, viz: x.viz, ev: x.ev, reveal: x.reveal, di: x.di, figOpts: x.figOpts, sq: x.sq, o, a: o.indexOf(x.figOpts ? x.a : a), nat: !!x.nat, val: x.nat ? x.a : undefined, tol: x.tol || 0, msq: x.msq ? x.msq.map(i => o.indexOf(x.opts[i])).sort() : null, marks: sub === 'gate' ? (d === 3 ? 2 : 1) : 1, sc: x.sc || SHORT[topic]?.[+key] || null, pop: POP[topic]?.[+key] || null, alt: ALT[topic]?.[+key] || TWAY[topic] || null, opt: x.opts || x.nat || x.msq ? null : OPTS[topic] || null, e: x.e, h: x.h, time: x.time > 1 ? x.time : TIME[sub][d - 1] }
+  const q = { id, s: sub, t: topic, d, c: x.c || t.c, q: x.q, list: x.list, list2: x.list2, passage: x.passage, code: x.code, lang: x.lang, trace: x.trace, viz: x.viz, ev: x.ev, reveal: x.reveal, di: x.di, figOpts: x.figOpts, sq: x.sq, o, fixed: !!x.nat || (!!x.opts && !x.msq) || o.every(z => /^[A-D]$/.test(z)), a: o.indexOf(x.figOpts ? x.a : a), nat: !!x.nat, val: x.nat ? x.a : undefined, tol: x.tol || 0, msq: x.msq ? x.msq.map(i => o.indexOf(x.opts[i])).sort() : null, marks: sub === 'gate' ? (d === 3 ? 2 : 1) : 1, sc: x.sc || SHORT[topic]?.[+key] || null, pop: POP[topic]?.[+key] || null, alt: x.alt || ALT[topic]?.[+key] || TWAY[topic] || null, opt: x.opts || x.nat || x.msq ? null : OPTS[topic] || null, e: x.e, h: x.h, time: x.time > 1 ? x.time : TIME[sub][d - 1] }
   cache.set(id, q); return q
 }
+// The order in which options are shown in one attempt. Labels such as A, B, C, D or "Only I follows" never move.
+export const orderOf = (q, mix) => { const l = q.o.map((_, i) => i); return !mix || q.fixed ? l : rng(mix + q.id).sh(l) }
+// New question order for one attempt. Questions on the same chart or passage stay together.
+export const shuffleIds = (ids, seed = String(Math.random())) => { const g = new Map(); for (const id of ids) { const q = getQ(id), k = q?.di?.id || q?.passage || id; g.set(k, [...(g.get(k) || []), id]) } const r = rng(seed); return r.sh([...g.values()]).flatMap(x => r.sh(x)) }
 // One place that knows how to judge and show every answer type
 export const isRight = (q, c) => c == null || c === '' ? false : q.nat ? isFinite(c) && String(c).trim() !== '' && Math.abs(+c - q.val) <= (q.tol || 0) + 1e-9 : q.msq ? Array.isArray(c) && c.length === q.msq.length && q.msq.every(i => c.includes(i)) : c === q.a
 export const isBlank = c => c == null || c === '' || (Array.isArray(c) && !c.length)

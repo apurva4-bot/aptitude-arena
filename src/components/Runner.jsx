@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Flag, ChevronLeft, ChevronRight, Clock, Pause } from 'lucide-react'
-import { getQ, isRight, isBlank } from '../data/bank.js'
+import { getQ, isRight, isBlank, orderOf, shuffleIds } from '../data/bank.js'
 import { finishTest, record, addTime } from '../lib/engine.js'
 import { put, get, uid } from '../lib/store.js'
 import { Body, Options, Explain, Meta, Hint } from './Question.jsx'
@@ -12,7 +12,7 @@ let live = null; try { live = JSON.parse(localStorage.getItem(LIVE)) } catch { /
 const keep = r => { live = r; try { r ? localStorage.setItem(LIVE, JSON.stringify(r)) : localStorage.removeItem(LIVE) } catch { /* memory only */ } }
 export const liveRun = () => live
 /** start({name, mode:'practice'|'timed'|'exam'|'speed'|'sectional', sections:[{name, ids, secs}], limit, perQ, neg}) */
-export function start(cfg) { const now = Date.now(); keep({ id: uid(), ans: {}, si: 0, qi: 0, start: now, end: cfg.limit ? now + cfg.limit * 1000 : 0, secEnd: cfg.mode === 'sectional' ? now + cfg.sections[0].secs * 1000 : 0, qStart: now, qEnd: cfg.perQ ? now + cfg.perQ * 1000 : 0, saved: cfg.mode === 'practice', ...cfg }) }
+export function start(cfg) { const now = Date.now(); cfg = { ...cfg, sections: cfg.sections.map(s => ({ ...s, ids: shuffleIds(s.ids) })) }; keep({ id: uid(), mix: uid(), ans: {}, si: 0, qi: 0, start: now, end: cfg.limit ? now + cfg.limit * 1000 : 0, secEnd: cfg.mode === 'sectional' ? now + cfg.sections[0].secs * 1000 : 0, qStart: now, qEnd: cfg.perQ ? now + cfg.perQ * 1000 : 0, saved: cfg.mode === 'practice', ...cfg }) }
 export default function Runner() {
   const nav = useNavigate(), [r, setR] = useState(live), [now, setNow] = useState(Date.now()), [ask, setAsk] = useState(false), [wrongs, setW] = useState([]), done = useRef(false), ref = useRef(r)
   ref.current = r
@@ -28,7 +28,7 @@ export default function Runner() {
   // Keyboard: 1 to 5 choose, arrows move, M marks for review
   const keys = useRef(null); useEffect(() => { const f = e => { if (e.target.closest('input,textarea,select,[role=dialog]') || e.ctrlKey || e.metaKey || e.altKey) return; keys.current?.(e) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   if (!r) return null
-  const q = getQ(sec.ids[r.qi]), a = r.ans[key] || { c: null }, left = r.end ? (r.end - now) / 1000 : 0
+  const q = getQ(sec.ids[r.qi]), a = r.ans[key] || { c: null }, order = orderOf(q, r.mix), left = r.end ? (r.end - now) / 1000 : 0
   const choose = i => {
     if (practice) { const ok = isRight(q, i), first = !a.shown && !wrongs.length; if (first) { const secs = (a.t || 0) + (Date.now() - r.qStart) / 1000; record(q.id, i, ok, secs, 'practice') } if (!ok) { setW(w => [...w, i]); if (first) upd(n => { clock(n); n.ans[key].c = i; n.ans[key].ok = false; return n }); return } upd(n => { clock(n); const x = n.ans[key]; if (q.nat || q.msq) { x.ok = x.c == null; x.c = i } else if (x.c == null) { x.c = i; x.ok = true } x.shown = true; return n }); return }
     upd(n => { clock(n); const v = isBlank(i) || (n.mode !== 'speed' && !q.nat && !q.msq && a.c === i) ? null : i; Object.assign(n.ans[key], { c: v, ok: isRight(q, v) }); return n }); if (r.mode === 'speed' && !q.nat && !q.msq) setTimeout(next, 120)
@@ -36,14 +36,14 @@ export default function Runner() {
   const show = () => { if (a.c == null && !wrongs.length) record(q.id, null, false, (Date.now() - r.qStart) / 1000, 'practice'); upd(n => { clock(n); n.ans[key].shown = true; return n }) }
   const flag = () => upd(n => { clock(n); n.ans[key].m = !n.ans[key].m; return n })
   const canBack = !perQ && r.mode !== 'speed'
-  keys.current = e => { if (ask) return; const n = +e.key - 1; if (n >= 0 && n < q.o.length && !q.nat && !q.msq && !(practice && (a.shown || wrongs.includes(n)))) choose(n); else if (e.key === 'ArrowRight' && !(last && (lastSec || r.mode === 'sectional'))) next(); else if (e.key === 'ArrowLeft' && canBack && r.qi) go(r.si, r.qi - 1); else if (e.key.toLowerCase() === 'm' && canBack && !practice) flag() }
+  keys.current = e => { if (ask) return; const n = order[+e.key - 1]; if (n != null && !q.nat && !q.msq && !(practice && (a.shown || wrongs.includes(n)))) choose(n); else if (e.key === 'ArrowRight' && !(last && (lastSec || r.mode === 'sectional'))) next(); else if (e.key === 'ArrowLeft' && canBack && r.qi) go(r.si, r.qi - 1); else if (e.key.toLowerCase() === 'm' && canBack && !practice) flag() }
   const all = r.sections.flatMap((s, si) => s.ids.map((_, qi) => ({ si, qi, k: `${si}-${qi}` }))), answered = all.filter(x => r.ans[x.k]?.c != null).length, marked = all.filter(x => r.ans[x.k]?.m).length
   const secLeft = r.secEnd ? (r.secEnd - now) / 1000 : perQ ? (r.qEnd - now) / 1000 : 0
   const Time = ({ s, l }) => <span role="timer" className={`chip text-[16px] tabular-nums ${s < 30 ? 'bg-bad text-onb' : ''}`}><Clock size={16} />{mmss(s)}{l && <span className="font-medium"> {l}</span>}</span>
   return <div className="mx-auto max-w-5xl">
     <div className="sticky top-0 z-20 -mx-4 mb-5 flex flex-wrap items-center gap-2.5 border-b border-line bg-page px-4 py-3"><div className="mr-auto"><p className="m-0 font-head">{r.name}</p><p className="m-0 text-sm text-mute">{r.sections.length > 1 ? `${sec.name}: ` : ''}question {r.qi + 1} of {sec.ids.length}</p></div>{r.end > 0 && <Time s={left} l="left" />}{r.secEnd > 0 && <Time s={secLeft} l="in section" />}{perQ && <Time s={secLeft} l="this question" />}{!r.end && !r.secEnd && !perQ && <span className="chip tabular-nums"><Clock size={16} />{mmss((now - r.start) / 1000)}</span>}<button className="btn" onClick={() => practice ? finish() : setAsk(true)}>{practice ? 'Finish' : 'Submit'}</button></div>
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_230px]">
-      <div className="grid content-start gap-5"><Meta q={q} /><Body q={q} reveal={practice && a.shown} /><Options key={q.id} q={q} chosen={a.c} pickOne={choose} live={!practice} reveal={practice && a.shown} wrongs={practice ? wrongs : []} />
+      <div className="grid content-start gap-5"><Meta q={q} /><Body q={q} reveal={practice && a.shown} /><Options key={q.id} q={q} order={order} chosen={a.c} pickOne={choose} live={!practice} reveal={practice && a.shown} wrongs={practice ? wrongs : []} />
         {practice && !a.shown && <div className="flex flex-wrap items-start gap-2.5"><Hint key={q.id} t={q.h} /><button className="btn" onClick={show}>Show the solution</button></div>}
         {practice && !a.shown && wrongs.length > 0 && <p role="status" className="m-0 font-semibold text-bad">Not quite. Try again, or look at the solution.</p>}
         {practice && a.shown && <Explain q={q} />}

@@ -42,7 +42,7 @@ export function finishTest(run) {
   if (!run.saved) items.forEach(x => record(x.i, x.c, !!x.ok, x.t, run.mode))
   const mk = x => run.gate ? getQ(x.i).marks : 1, max = items.reduce((a, x) => a + mk(x), 0), pen = items.reduce((a, x) => { if (x.c == null || x.ok) return a; const q = getQ(x.i); return a + (run.gate ? (q.nat || q.msq ? 0 : q.marks / 3) : run.neg || 0) }, 0)
   const used = Math.min(Math.round((Date.now() - run.start) / 1000), run.limit || 1e9), score = Math.round((items.reduce((a, x) => a + (x.ok ? mk(x) : 0), 0) - pen) * 100) / 100
-  put('tests', id, { name: run.name, kind: run.kind || 'practice', mode: run.mode, at: Date.now(), neg: run.neg || 0, sec: run.sections.map(s => s.name), items, right, wrong, skip: items.length - right - wrong, total: items.length, max, pen: Math.round(pen * 100) / 100, score, used, tag: run.tag || '', topic: run.topic || '' })
+  put('tests', id, { name: run.name, kind: run.kind || 'practice', mode: run.mode, at: Date.now(), neg: run.neg || 0, sec: run.sections.map(s => s.name), items, right, wrong, skip: items.length - right - wrong, total: items.length, max, pen: Math.round(pen * 100) / 100, score, used, tag: run.tag || '', topic: run.topic || '', mix: run.mix || '' })
   if (run.topic && items.length >= 5) { const good = right / items.length >= .7; schedule(`topic:${run.topic}`, good) }
   return id
 }

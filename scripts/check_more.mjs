@@ -1,0 +1,5 @@
+// Checks the extra question types: many random versions of each, with the independent check in v.
+import { MORE } from '../src/data/more.js'; import { rng } from '../src/lib/rng.js'
+let n = 0, bad = 0
+for (const [t, L] of Object.entries(MORE)) L.forEach(([d, c, f], i) => { const u = new Set(); let skip = 0; for (let s = 0; s < (/rng|r =>/.test(String(f)) ? 400 : 1); s++) { const x = f(rng(`${t}x${i}.${s}`)); if (x.bad) { skip++; continue } n++; u.add(x.q + (x.list || '') + (x.code || '')); const e = x.v === false ? 'check failed' : /NaN|undefined|Infinity/.test(JSON.stringify(x)) ? 'text' : !x.e || !x.sc ? 'no explanation' : !x.nat && !x.msq && (new Set([x.a, ...x.w].map(String)).size < (typeof x.a === 'number' ? 2 : 4)) ? 'options' : typeof x.a === 'number' && !x.nat && x.a <= 0 ? 'sign' : x.nat && !isFinite(x.a) ? 'number' : ''; if (e) { bad++; if (bad < 25) console.log(e, t, i, c, x.q, x.a, x.w) } } if (skip > 330 || (/r =>/.test(String(f)) && u.size < 6)) console.log('few', t, c, 'skip', skip, 'different', u.size) })
+console.log('extra types', Object.values(MORE).flat().length, 'checked', n, 'bad', bad)
