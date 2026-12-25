@@ -6,7 +6,7 @@ for (const s in by) console.log(`\n${SUBJECTS[s].name}: ${by[s].join(', ')}`); c
 console.log(pick(['percentages', 'series'], 8, { seed: 'x' }), pick(['oop_basics'], 10).length)
 
 import { SHORT } from '../src/data/shortcuts.js'
-for (const t in SHORT) if (SHORT[t].length !== RAW[t].filter(x => !/^[mx]/.test(x.key)).length) console.log('SHORTCUT COUNT', t, SHORT[t].length, RAW[t].length)
+for (const t in SHORT) if (SHORT[t].length !== RAW[t].filter(x => !/^[mxy]/.test(x.key)).length) console.log('SHORTCUT COUNT', t, SHORT[t].length, RAW[t].length)
 
 import { ALT, OPTS, TWAY } from '../src/data/ways.js'
 for (const t in SHORT) if (ALT[t]?.length !== SHORT[t].length || !OPTS[t]) console.log('SECOND WAY COUNT', t, ALT[t]?.length, SHORT[t].length)

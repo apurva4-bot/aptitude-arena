@@ -17,6 +17,9 @@ import { ALT, OPTS, TWAY } from './ways.js'
 import { POP } from './tricks.js'
 import MINE from './my_questions.js'
 import { MORE } from './more.js'
+import { LOGIC } from './more_logic.js'
+import { VISUAL } from './more_visual.js'
+import { CORE } from './more_core.js'
 import { FORMULAS } from './formulas.js'
 import INDEX from './bank_index.json' with { type: 'json' }
 import { rng, num, hash } from '../lib/rng.js'
@@ -52,6 +55,8 @@ for (const [t, cs] of Object.entries(PC)) TPL[t] = PS.filter(p => cs.includes(p.
 
 // Extra types get keys x0, x1 … so older question IDs never change
 for (const [t, l] of Object.entries(MORE)) if (TPL[t]) l.forEach((x, i) => TPL[t].push({ key: `x${i}`, d: x[0], c: x[1], seeds: x[2].length ? 4 : 1, make: s => x[2](rng(`${t}.x${i}.${s}`)) }))
+// y0, y1 … = more_logic.js, more_visual.js and more_core.js. Add new types at the END of a topic list, never in the middle
+for (const [t, l] of Object.entries({ ...LOGIC, ...VISUAL, ...CORE })) if (TPL[t]) l.forEach((x, i) => TPL[t].push({ key: `y${i}`, d: x[0], c: x[1], seeds: x[2].length ? (LOGIC[t] ? 6 : VISUAL[t] ? 8 : 4) : 1, make: s => x[2](rng(`${t}.y${i}.${s}`)) }))
 for (const m of MINE) if (TPL[m.topic] && m.q && m.wrong?.length >= 3) TPL[m.topic].push({ key: `m${hash(m.q).toString(36)}`, d: m.level || 2, c: m.concept || 'My own question', seeds: 1, make: () => ({ q: m.q, a: String(m.answer), w: m.wrong.map(String), e: m.why || `The answer is ${m.answer}.`, sc: m.shortcut }) })
 
 const TIME = { quant: [45, 75, 110], di: [50, 75, 100], logical: [45, 75, 110], analytical: [50, 70, 90], verbal: [30, 45, 60], visual: [30, 45, 70], pseudo: [45, 75, 110], coding: [25, 35, 50], gate: [60, 90, 150] }

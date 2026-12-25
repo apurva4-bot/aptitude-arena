@@ -49,6 +49,7 @@ Two optional online helpers: `dictionaryapi.dev` (word meanings) and `languageto
 ## Where things are
 
 - `src/data/` questions and lessons. `bank.js` is the only door to them. IDs look like `profit_loss.3.2`.
+- `src/data/more.js`, `more_logic.js`, `more_visual.js`, `more_core.js` extra question types. Add new ones at the END of a topic list. Never change the order, because IDs count positions.
 - `src/data/gate.js` GATE-level questions: normal, `nat` (type a number) and `msq` (choose all).
 - `src/lib/engine.js` scoring, revision, statistics. `plan.js` today's plan. `store.js` saving. `copies.js` automatic copies.
 - `src/components/Runner.jsx` the exam engine and its timers.
