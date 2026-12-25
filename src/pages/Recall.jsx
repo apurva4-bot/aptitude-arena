@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Play } from 'lucide-react'
 import { DECKS, FRACS, PRIMES, TRIPLES, FAST, NFACTS } from '../data/recall.js'
 import { SHORT } from '../data/shortcuts.js'
+import { ALT, OPTS } from '../data/ways.js'
 import { TOPIC, RAW } from '../data/bank.js'
 import { useStore, setSetting, setting, dayKey } from '../lib/store.js'
 import { pickFacts, todayFacts, known, missed, recallDone } from '../lib/recall.js'
@@ -37,4 +38,4 @@ export default function Recall() {
     {tab === 'short' && <Shorts />}</div>
 }
 function Shorts() { const L = Object.keys(SHORT), [t, setT] = useState('percentages'); return <div className="grid gap-4"><label className="grid max-w-md gap-1 font-semibold">Topic<select id="sh-t" className="field" value={t} onChange={e => setT(e.target.value)}>{L.map(x => <option key={x} value={x}>{TOPIC[x].name}</option>)}</select></label><ShortList t={t} /></div> }
-export const ShortList = ({ t }) => SHORT[t] ? <dl className="m-0">{SHORT[t].map((x, i) => <div key={i} className="grid gap-x-5 border-t border-line py-2.5 sm:grid-cols-[220px_1fr]"><dt className="font-semibold">{RAW[t][i].c}</dt><dd className="m-0">{x}</dd></div>)}</dl> : null
+export const ShortList = ({ t }) => SHORT[t] ? <dl className="m-0">{OPTS[t] && <div className="mb-3 rounded-2xl bg-sunk p-3.5"><b>Using the options: </b>{OPTS[t]}</div>}{SHORT[t].map((x, i) => <div key={i} className="grid gap-x-5 border-t border-line py-2.5 sm:grid-cols-[220px_1fr]"><dt className="font-semibold">{RAW[t][i].c}</dt><dd className="m-0"><b>1. </b>{x}{ALT[t]?.[i] && <><br /><b>2. </b>{ALT[t][i]}</>}</dd></div>)}</dl> : null

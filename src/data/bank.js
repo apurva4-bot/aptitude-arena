@@ -13,6 +13,7 @@ import { OTHER } from './topics_other.js'
 import { GATE } from './topics_gate.js'
 import * as GQ from './gate.js'
 import { SHORT } from './shortcuts.js'
+import { ALT, OPTS, TWAY } from './ways.js'
 import MINE from './my_questions.js'
 import { FORMULAS } from './formulas.js'
 import INDEX from './bank_index.json' with { type: 'json' }
@@ -69,7 +70,7 @@ export function getQ(id) {
     o = o.every(z => /^[A-D]$/.test(z)) ? [...o].sort() : r.sh(o)
   }
   const sub = TOPIC[topic].s, d = x.d || t.d
-  const q = { id, s: sub, t: topic, d, c: x.c || t.c, q: x.q, list: x.list, list2: x.list2, passage: x.passage, code: x.code, lang: x.lang, trace: x.trace, viz: x.viz, ev: x.ev, reveal: x.reveal, di: x.di, figOpts: x.figOpts, sq: x.sq, o, a: o.indexOf(x.figOpts ? x.a : a), nat: !!x.nat, val: x.nat ? x.a : undefined, tol: x.tol || 0, msq: x.msq ? x.msq.map(i => o.indexOf(x.opts[i])).sort() : null, marks: sub === 'gate' ? (d === 3 ? 2 : 1) : 1, sc: x.sc || SHORT[topic]?.[+key] || null, e: x.e, h: x.h, time: x.time > 1 ? x.time : TIME[sub][d - 1] }
+  const q = { id, s: sub, t: topic, d, c: x.c || t.c, q: x.q, list: x.list, list2: x.list2, passage: x.passage, code: x.code, lang: x.lang, trace: x.trace, viz: x.viz, ev: x.ev, reveal: x.reveal, di: x.di, figOpts: x.figOpts, sq: x.sq, o, a: o.indexOf(x.figOpts ? x.a : a), nat: !!x.nat, val: x.nat ? x.a : undefined, tol: x.tol || 0, msq: x.msq ? x.msq.map(i => o.indexOf(x.opts[i])).sort() : null, marks: sub === 'gate' ? (d === 3 ? 2 : 1) : 1, sc: x.sc || SHORT[topic]?.[+key] || null, alt: ALT[topic]?.[+key] || TWAY[topic] || null, opt: x.opts || x.nat || x.msq ? null : OPTS[topic] || null, e: x.e, h: x.h, time: x.time > 1 ? x.time : TIME[sub][d - 1] }
   cache.set(id, q); return q
 }
 // One place that knows how to judge and show every answer type

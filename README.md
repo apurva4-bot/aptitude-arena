@@ -16,7 +16,7 @@ Everything below works from a phone or laptop, on github.com.
 | Add my own questions | `src/data/my_questions.js` (copy the example block) |
 | Change colours | the top of `src/index.css` |
 | Add a formula | `src/data/formulas.js` |
-| Add a shortcut | `src/data/shortcuts.js` |
+| Add a shortcut | `src/data/shortcuts.js` (first way), `src/data/ways.js` (second way) |
 | Add English words | `src/data/english.js` |
 | Change a company page | `src/data/companies.js` |
 | Add or resize mock papers | `src/data/papers.js` |
