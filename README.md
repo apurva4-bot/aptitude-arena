@@ -51,6 +51,7 @@ Two optional online helpers: `dictionaryapi.dev` (word meanings) and `languageto
 - `src/data/` questions and lessons. `bank.js` is the only door to them. IDs look like `profit_loss.3.2`.
 - `src/data/more.js`, `more_logic.js`, `more_visual.js`, `more_core.js` extra question types. Add new ones at the END of a topic list. Never change the order, because IDs count positions.
 - `src/data/more_tech.js` SQL, DSA, OOP, web, cloud, communication and game-style questions. `more_reading.js` passages. `coding2.js` coding problems. `speak.js` lines of the communication test.
+- `src/data/more_assess.js` number matrices and critical thinking. `src/games/puzzles2.js` makes the assessment games; `scripts/check_games.mjs` proves they can be solved.
 - `src/data/gate.js` GATE-level questions: normal, `nat` (type a number) and `msq` (choose all).
 - `src/lib/engine.js` scoring, revision, statistics. `plan.js` today's plan. `store.js` saving. `copies.js` automatic copies.
 - `src/components/Runner.jsx` the exam engine and its timers.

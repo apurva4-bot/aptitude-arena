@@ -21,6 +21,7 @@ import { LOGIC } from './more_logic.js'
 import { VISUAL } from './more_visual.js'
 import { CORE } from './more_core.js'
 import { TECH } from './more_tech.js'
+import { ASSESS } from './more_assess.js'
 import { READ2 } from './more_reading.js'
 import { FORMULAS } from './formulas.js'
 import INDEX from './bank_index.json' with { type: 'json' }
@@ -60,7 +61,7 @@ for (const [t, l] of Object.entries(MORE)) if (TPL[t]) l.forEach((x, i) => TPL[t
 // y0, y1 … = more_logic.js, more_visual.js and more_core.js. Add new types at the END of a topic list, never in the middle
 for (const [t, l] of Object.entries({ ...LOGIC, ...VISUAL, ...CORE })) if (TPL[t]) l.forEach((x, i) => TPL[t].push({ key: `y${i}`, d: x[0], c: x[1], seeds: x[2].length ? (LOGIC[t] ? 6 : VISUAL[t] ? 8 : 4) : 1, make: s => x[2](rng(`${t}.y${i}.${s}`)) }))
 // z0, z1 … = more_tech.js, r0, r1 … = more_reading.js
-for (const [t, l] of Object.entries(TECH)) l.forEach((x, i) => (TPL[t] ||= []).push({ key: `z${i}`, d: x[0], c: x[1], seeds: x[2].length ? (t === 'game_style' ? 14 : 5) : 1, make: s => x[2](rng(`${t}.z${i}.${s}`)) }))
+for (const [t, l] of Object.entries({ ...TECH, ...ASSESS })) l.forEach((x, i) => (TPL[t] ||= []).push({ key: `z${i}`, d: x[0], c: x[1], seeds: x[2].length ? (t === 'game_style' ? 14 : 5) : 1, make: s => x[2](rng(`${t}.z${i}.${s}`)) }))
 READ2.forEach((x, i) => TPL.reading.push({ key: `r${i}`, d: x.d, c: x.c, seeds: 1, make: () => x }))
 for (const m of MINE) if (TPL[m.topic] && m.q && m.wrong?.length >= 3) TPL[m.topic].push({ key: `m${hash(m.q).toString(36)}`, d: m.level || 2, c: m.concept || 'My own question', seeds: 1, make: () => ({ q: m.q, a: String(m.answer), w: m.wrong.map(String), e: m.why || `The answer is ${m.answer}.`, sc: m.shortcut }) })
 
