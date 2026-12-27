@@ -2,6 +2,7 @@
 @font-face { font-family: "Lexend Variable"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "Figtree Variable"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Yeseva One"; font-weight: 400; font-display: swap; src: url("@fontsource/yeseva-one/files/yeseva-one-latin-400-normal.woff2") format("woff2"); }
 @custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-page: var(--page); --color-card: var(--card); --color-sunk: var(--sunk); --color-ink: var(--ink); --color-mute: var(--mute); --color-line: var(--line);
@@ -18,6 +19,16 @@
   color-scheme: dark; --page: #0b0a09; --card: #161412; --sunk: #25201b; --ink: #fbf3ea; --mute: #bdae9d; --line: #3a322a; --brand: #ff8a1f; --brand2: #ffb454; --on-brand: #1a0d00; --side: #000000; --hero: #000000; --hero-ink: #fff4e8; --hero-mute: #d9c3ab; --code: #000000; --code-ink: #ffe6cc; --veil: #000000c0; --good: #a9d06a; --bad: #ff7a66; --warn: #ffc063;
   --c-quant: #ff8a1f; --c-di: #7cc4c9; --c-logical: #b9cc62; --c-analytical: #f2ce4e; --c-verbal: #ff7f6b; --c-visual: #ffa95c; --c-pseudo: #ffd98a; --c-coding: #e88f8f; --c-extra: #dba3bb; --c-gate: #c9a7ff;
   --s-quant: #ff8a1f; --s-di: #7cc4c9; --s-logical: #b9cc62; --s-analytical: #f2ce4e; --s-verbal: #ff7f6b; --s-visual: #ffb978; --s-pseudo: #ffe3a6; --s-coding: #e88f8f; --s-gate: #c9a7ff; }
+.kitty { /* Vintage Cheetah Kitty: dusty rose, oxblood, mustard and cheetah print */
+  color-scheme: light; --page: #f7e0d8; --card: #fff8f0; --sunk: #f3d5ca; --ink: #2e1512; --mute: #6e453d; --line: #dcb3a3; --brand: #8a2433; --brand2: #dd9a34; --on-brand: #fff5ea; --side: #45131d; --hero: #651a28; --hero-ink: #ffeedd; --hero-mute: #edc9b8; --code: #35120f; --code-ink: #ffe9d6; --veil: #35120fb3; --good: #4b651f; --bad: #b52a2a; --warn: #8f5200;
+  --c-quant: #8a2433; --c-di: #1f6766; --c-logical: #56631c; --c-analytical: #805b0c; --c-verbal: #b03b4f; --c-visual: #a04a08; --c-pseudo: #76560a; --c-coding: #6d2f4f; --c-extra: #93486a; --c-gate: #57408a;
+  --s-quant: #f3b27a; --s-di: #8fd0c8; --s-logical: #cbd583; --s-analytical: #f2cf62; --s-verbal: #ff9fa0; --s-visual: #ffa95c; --s-pseudo: #fff0c4; --s-coding: #eaa3c0; --s-gate: #cfbaf0; }
+.kitty h1, .kitty h2, .kitty h3 { font-family: "Yeseva One", Georgia, serif; font-weight: 400; letter-spacing: .005em; }
+.kitty .card { box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px color-mix(in srgb, var(--line) 65%, transparent); }
+.kitty .btn-p { border-radius: 99px; }
+.kitty-only { display: none; } .kitty .kitty-only { display: block; } .kitty .kitty-off { display: none; }
+.kitty .print { background: url("./cheetah.svg") 0 0 / 130px; }
+.kitty .print-top { border-top: 12px solid transparent; background: linear-gradient(var(--under, var(--page)), var(--under, var(--page))) padding-box, url("./cheetah.svg") border-box 0 0 / 110px; }
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 var(--font-body); overflow-x: clip; }
 h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 500; line-height: 1.2; text-wrap: balance; }

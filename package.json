@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Placement and GATE-level aptitude practice",
   "private": true,
-  "engines": { "node": ">=20.19" },
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -26,6 +28,7 @@
     "skulpt": "^1.2.0"
   },
   "devDependencies": {
+    "@fontsource/yeseva-one": "^6.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
