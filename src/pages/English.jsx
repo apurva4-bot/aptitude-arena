@@ -4,6 +4,7 @@ import { TIPS, SAY, TALK, PROMPTS } from '../data/english.js'
 import { allWords, findWord, todayWords, wordStreak } from '../lib/words.js'
 import { useStore, put, setting, setSetting, dayKey } from '../lib/store.js'
 import { schedule, ensure, addTime } from '../lib/engine.js'
+import SpeakTest from './SpeakTest.jsx'
 import { Card, H, Tabs, Pills, Empty, Bar, mmss } from '../components/ui.jsx'
 const canSay = typeof speechSynthesis !== 'undefined'
 const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-IN'; u.rate = .88; speechSynthesis.speak(u) } catch { /* no voice on this device */ } }
@@ -42,8 +43,8 @@ function Dictionary() {
 export default function English() {
   const [t, setT] = useState('today'), [run, setRun] = useState(false)
   if (run) return <div className="mx-auto max-w-2xl"><h1 className="mb-4 text-2xl">Today’s words</h1><Session close={() => { setRun(false); scrollTo(0, 0) }} /></div>
-  return <div><H title="Daily English" color="var(--c-logical)" sub="A few words and one minute of speaking every day. Small steps add up." /><Tabs v={t} set={setT} tabs={[['today', 'Today'], ['dict', 'Dictionary'], ['tips', 'Speaking tips'], ['talk', 'Daily phrases'], ['fix', 'Say it right']]} />
-    {t === 'today' && <Today go={() => { setRun(true); scrollTo(0, 0) }} />}{t === 'dict' && <Dictionary />}
+  return <div><H title="Daily English" color="var(--c-logical)" sub="A few words and one minute of speaking every day. Small steps add up." /><Tabs v={t} set={setT} tabs={[['today', 'Today'], ['test', 'Communication test'], ['dict', 'Dictionary'], ['tips', 'Speaking tips'], ['talk', 'Daily phrases'], ['fix', 'Say it right']]} />
+    {t === 'test' && <SpeakTest />}{t === 'today' && <Today go={() => { setRun(true); scrollTo(0, 0) }} />}{t === 'dict' && <Dictionary />}
     {t === 'tips' && <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">{TIPS.map(([a, b, c]) => <div key={a} className="border-t border-line pt-3"><h2 className="m-0 text-[17px]">{a}</h2><p className="m-0 mt-0.5">{b}</p><p className="m-0 mt-1 text-mute">Example: {c}</p></div>)}</div>}
     {t === 'talk' && <div className="grid gap-5 md:grid-cols-2">{Object.entries(TALK).map(([a, l]) => <Card key={a}><h2 className="m-0 mb-1 text-lg">{a}</h2>{l.map(x => <div key={x} className="flex items-center gap-3 border-t border-line py-2"><span className="grow">{x}</span><Hear t={x} /></div>)}</Card>)}</div>}
     {t === 'fix' && <div className="grid gap-x-8 md:grid-cols-2">{SAY.map(([a, b, c]) => <div key={a} className="border-t border-line py-3"><p className="m-0 text-mute"><s>{a}</s></p><p className="m-0 text-[18px] font-semibold">{b}</p><p className="m-0">{c}</p></div>)}</div>}</div>
