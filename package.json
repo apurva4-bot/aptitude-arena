@@ -4,7 +4,7 @@
   "description": "Placement and GATE-level aptitude practice",
   "private": true,
   "engines": {
-    "node": ">=20.19"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "vite",

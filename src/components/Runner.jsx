@@ -9,6 +9,8 @@ import { Body, Options, Explain, Meta, Hint } from './Question.jsx'
 import { mmss, Modal } from './ui.jsx'
 const LIVE = 'aa-live'
 let live = null; try { live = JSON.parse(localStorage.getItem(LIVE)) } catch { /* no saved test */ }
+// A damaged or outdated test is dropped, so it cannot block the app
+try { if (live && !(live.id && live.ans && live.sections.length && live.sections[live.si].ids[live.qi] && live.sections.every(x => x.ids.every(i => getQ(i))))) live = null } catch { live = null }
 const keep = r => { live = r; try { r ? localStorage.setItem(LIVE, JSON.stringify(r)) : localStorage.removeItem(LIVE) } catch { /* memory only */ } }
 export const liveRun = () => live
 /** start({name, mode:'practice'|'timed'|'exam'|'speed'|'sectional', sections:[{name, ids, secs}], limit, perQ, neg}) */
